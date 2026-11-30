@@ -16,12 +16,11 @@ from torch_geometric.seed import seed_everything
 from .dataset import PerformancePredictionDataset
 from .micro_action import MicroActionSet
 
+from ..common.cache import get_dataset, get_task
 from ..common.text_embedder import GloveTextEmbedding
 from ..common.search_space.gnn_search_space import GNNNodeSearchSpace, IDGNNLinkSearchSpace
 
 from relbench.base import TaskType
-from relbench.tasks import get_task
-from relbench.datasets import get_dataset
 
 from .baselines.ea import evolutionary_heuristic_analysis
 from .baselines.random import random_heuristic_analysis

@@ -5,6 +5,7 @@ from typing import Optional, List, Dict, Union
 from datasets import load_dataset
 
 from .dataloader import RDB2GBench
+from ..common.cache import resolve_hf_cache_dir
 
 
 def load_rdb2g_bench(
@@ -27,7 +28,8 @@ def load_rdb2g_bench(
         download (bool): Whether to download data if results are missing. 
             Defaults to True.
         cache_dir (Optional[str]): Cache directory for Hugging Face datasets.
-            If None, uses default HF cache location.
+            If None, uses "$RDB2G_CACHE_DIR/huggingface/datasets" when that
+            environment variable is set, otherwise the default HF cache location.
         tag (str): Tag to use for downloaded data organization. 
             Defaults to "hf".
         
@@ -103,7 +105,8 @@ def download_rdb2g_bench(
         result_dir (str): Directory to save the organized results.
             Will be created if it doesn't exist. Defaults to "./results".
         cache_dir (Optional[str]): Cache directory for Hugging Face datasets.
-            If None, uses default HF cache location.
+            If None, uses "$RDB2G_CACHE_DIR/huggingface/datasets" when that
+            environment variable is set, otherwise the default HF cache location.
         dataset_names (Optional[List[str]]): List of specific datasets to download.
             If None, downloads all available datasets.
         task_names (Optional[List[str]]): List of specific tasks to download.
@@ -132,7 +135,7 @@ def download_rdb2g_bench(
     
     dataset = load_dataset(
         "kaistdata/RDB2G-Bench",
-        cache_dir=cache_dir,
+        cache_dir=resolve_hf_cache_dir("datasets", cache_dir),
         split="train"
     )
     
@@ -188,7 +191,8 @@ def get_dataset_stats(cache_dir: Optional[str] = None) -> pd.DataFrame:
     
     Args:
         cache_dir (Optional[str]): Cache directory for Hugging Face datasets.
-            If None, uses default HF cache location.
+            If None, uses "$RDB2G_CACHE_DIR/huggingface/datasets" when that
+            environment variable is set, otherwise the default HF cache location.
         
     Returns:
         pd.DataFrame: DataFrame with statistical information about all datasets and tasks.
@@ -211,7 +215,7 @@ def get_dataset_stats(cache_dir: Optional[str] = None) -> pd.DataFrame:
     """
     dataset = load_dataset(
         "kaistdata/RDB2G-Bench",
-        cache_dir=cache_dir,
+        cache_dir=resolve_hf_cache_dir("datasets", cache_dir),
         split="train"
     )
     

@@ -29,6 +29,12 @@ pip install pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -
 ```
 You can skip this part if you don't want to reproduce our dataset.
 
+By default, RelBench data, Hugging Face files, and materialized graphs are cached in your home directory. To keep all of them in a single folder instead, set `RDB2G_CACHE_DIR` (a relative path is resolved against the directory you run from):
+
+```bash
+export RDB2G_CACHE_DIR=./.cache
+```
+
 ## ⚡ Package Usage
 
 Comprehensive documentation and detailed guides are available at [our documentation site](https://rdb2g-bench.readthedocs.io/en/latest/).

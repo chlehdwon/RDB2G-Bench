@@ -2,6 +2,7 @@ import os
 from typing import Dict, List, Union, Any
 
 from .benchmark import main as benchmark_main
+from ..common.cache import resolve_graph_cache_dir
 
 
 def run_benchmark(
@@ -54,8 +55,9 @@ def run_benchmark(
         **kwargs: Additional configuration parameters:
         
             - tag (str): Experiment tag for result organization. Defaults to "hf".
-            - cache_dir (str): Directory for caching datasets and models. 
-              Defaults to "~/.cache/relbench_examples".
+            - cache_dir (str): Directory for caching datasets and models.
+              Defaults to "$RDB2G_CACHE_DIR/relbench_examples" if that environment
+              variable is set, otherwise "~/.cache/relbench_examples".
             - result_dir (str): Root directory for saving results and trajectories.
               Defaults to "./results".
         
@@ -122,11 +124,12 @@ def run_benchmark(
     
     default_params = {
         "tag": "hf",
-        "cache_dir": "~/.cache/relbench_examples",
+        "cache_dir": None,
         "result_dir": "./results",
     }
     
     params = {**default_params, **kwargs}
+    params["cache_dir"] = resolve_graph_cache_dir(params["cache_dir"])
     
     class Args:
         def __init__(self, **kwargs):
