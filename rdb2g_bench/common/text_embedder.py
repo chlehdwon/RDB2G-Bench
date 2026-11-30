@@ -6,12 +6,15 @@ import torch
 from sentence_transformers import SentenceTransformer
 from torch import Tensor
 
+from .cache import resolve_hf_cache_dir
+
 
 class GloveTextEmbedding:
     def __init__(self, device: Optional[torch.device] = None):
         self.model = SentenceTransformer(
             "sentence-transformers/average_word_embeddings_glove.6B.300d",
             device=device,
+            cache_folder=resolve_hf_cache_dir("hub"),
         )
 
     def __call__(self, sentences: List[str]) -> Tensor:

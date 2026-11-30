@@ -1,7 +1,7 @@
 from rdb2g_bench.dataset.dataset import download_rdb2g_bench, get_dataset_stats
 
 # List all available datasets and tasks with GNN models
-df_stats = get_dataset_stats(cache_dir="~/.cache")
+df_stats = get_dataset_stats()
 print(df_stats)
 """
       dataset               task        gnn    idx  seed  test_metric_mean  test_metric_std  test_metric_min  test_metric_max                                                                                                                                               
@@ -25,7 +25,6 @@ print(graphsage_stats[['dataset', 'task', 'test_metric_mean', 'test_metric_std']
 # Download entire RDB2G-Bench dataset (includes all GNN models)
 saved_files = download_rdb2g_bench(
     result_dir="./results",
-    cache_dir="~/.cache",
     tag="hf"
 )
 print(f"\nDownloaded {len(saved_files)} dataset/task combinations")
@@ -35,7 +34,6 @@ for combo, files in saved_files.items():
 # Download specific RDB2G-Bench dataset with specific GNN model
 saved_files = download_rdb2g_bench(
     result_dir="./results",
-    cache_dir="~/.cache",
     dataset_names=["rel-f1"],
     task_names=["driver-top3"],
     gnn_names=["GIN"],
