@@ -13,11 +13,10 @@ from torch_geometric.seed import seed_everything
 import anthropic
 
 from relbench.base import Dataset, EntityTask, TaskType
-from relbench.datasets import get_dataset
 from relbench.modeling.graph import make_pkey_fkey_graph
 from relbench.modeling.utils import get_stype_proposal
-from relbench.tasks import get_task
 
+from ...common.cache import get_dataset, get_task, resolve_graph_cache_dir
 from ...common.text_embedder import GloveTextEmbedding
 from ...common.search_space.gnn_search_space import GNNNodeSearchSpace, IDGNNLinkSearchSpace
 from ..dataset import PerformancePredictionDataset
@@ -39,7 +38,7 @@ def run_llm_baseline(
     model: str = "claude-3-5-sonnet-latest",
     temperature: float = 0.8,
     tag: str = "final",
-    cache_dir: str = "~/.cache/relbench_examples",
+    cache_dir: Optional[str] = None,
     result_dir: str = "./results",
     **kwargs
 ) -> Dict:
@@ -62,8 +61,9 @@ def run_llm_baseline(
         temperature (float): Sampling temperature for LLM responses (0.0-1.0).
             Defaults to 0.8.
         tag (str): Experiment tag for result organization. Defaults to "final".
-        cache_dir (str): Directory for caching datasets and models.
-            Defaults to "~/.cache/relbench_examples".
+        cache_dir (Optional[str]): Directory for caching datasets and models.
+            Defaults to "$RDB2G_CACHE_DIR/relbench_examples" if that environment
+            variable is set, otherwise "~/.cache/relbench_examples".
         result_dir (str): Directory for saving results.
             Defaults to "./results".
         **kwargs: Additional configuration parameters passed to underlying components.
@@ -126,7 +126,7 @@ def run_llm_baseline(
         budget_percentage=budget_percentage,
         seed=seed,
         tag=tag,
-        cache_dir=cache_dir,
+        cache_dir=resolve_graph_cache_dir(cache_dir),
         result_dir=result_dir,
         model=model,
         temperature=temperature

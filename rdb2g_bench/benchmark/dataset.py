@@ -11,14 +11,13 @@ from torch_geometric.seed import seed_everything
 from typing import Dict, Optional
 
 from relbench.base import Dataset as RelBenchDataset, TaskType
-from relbench.datasets import get_dataset
-from relbench.tasks import get_task
 from relbench.modeling.graph import make_pkey_fkey_graph
 from relbench.modeling.utils import get_stype_proposal
 
 from torch_frame import stype
 from torch_frame.config.text_embedder import TextEmbedderConfig
 
+from rdb2g_bench.common.cache import get_dataset, get_task, resolve_graph_cache_dir
 from rdb2g_bench.common.text_embedder import GloveTextEmbedding
 from rdb2g_bench.common.search_space.search_space import TotalSearchSpace
 from rdb2g_bench.common.search_space.gnn_search_space import GNNNodeSearchSpace, IDGNNLinkSearchSpace
@@ -29,7 +28,7 @@ class PerformancePredictionDataset(Dataset):
                  task_name: str = "driver-top3",
                  gnn: str = "GraphSAGE",
                  tag: Optional[str] = None,
-                 cache_dir: str = "~/.cache/relbench_examples",
+                 cache_dir: Optional[str] = None,
                  result_dir: str = "./results",
                  seed: int = 42,
                  device: str = 'cpu'):
@@ -46,8 +45,10 @@ class PerformancePredictionDataset(Dataset):
             tag (Optional[str]): Identifier for the results sub-directory. If None, 
                 attempts to find suitable results automatically. Used to organize
                 different experimental runs.
-            cache_dir (str): Directory for caching materialized graphs and schema types.
-                Helps speed up repeated dataset loading. Defaults to "~/.cache/relbench_examples".
+            cache_dir (Optional[str]): Directory for caching materialized graphs and schema types.
+                Helps speed up repeated dataset loading. Defaults to
+                "$RDB2G_CACHE_DIR/relbench_examples" if that environment variable is set,
+                otherwise "~/.cache/relbench_examples".
             result_dir (str): Root directory where performance results are stored.
                 Expected structure: {result_dir}/tables/{dataset_name}/{task_name}/{tag}/{gnn_name}/
                 Defaults to "./results".
@@ -61,7 +62,7 @@ class PerformancePredictionDataset(Dataset):
         self.task_name = task_name
         self.gnn = gnn
         self.tag = tag
-        self.cache_dir = cache_dir
+        self.cache_dir = resolve_graph_cache_dir(cache_dir)
         self.result_dir = result_dir
         self.seed = seed
         self.device = torch.device(device)

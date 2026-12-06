@@ -19,11 +19,10 @@ from torch_geometric.loader import NeighborLoader
 from torch_geometric.seed import seed_everything
 
 from relbench.base import Dataset, EntityTask, TaskType
-from relbench.datasets import get_dataset
 from relbench.modeling.graph import get_node_train_table_input, make_pkey_fkey_graph
 from relbench.modeling.utils import get_stype_proposal
-from relbench.tasks import get_task
 
+from ..common.cache import get_dataset, get_task, resolve_graph_cache_dir
 from ..common.text_embedder import GloveTextEmbedding
 from ..common.search_space.gnn_search_space import GNNNodeSearchSpace
 from ..common.search_space.search_space import TotalSearchSpace
@@ -48,7 +47,7 @@ def run_gnn_node_worker(
     num_workers: int = 0,
     seed: int = 42,
     patience: int = 20,
-    cache_dir: str = "~/.cache/relbench_examples",
+    cache_dir: Optional[str] = None,
     result_dir: str = "./results",
     tag: str = "",
     debug: bool = False,
@@ -92,8 +91,9 @@ def run_gnn_node_worker(
         seed (int): Random seed for reproducibility. Defaults to 42.
         patience (int): Early stopping patience (epochs without improvement).
             Defaults to 20.
-        cache_dir (str): Directory for caching processed data.
-            Defaults to "~/.cache/relbench_examples".
+        cache_dir (Optional[str]): Directory for caching processed data.
+            Defaults to "$RDB2G_CACHE_DIR/relbench_examples" if that environment
+            variable is set, otherwise "~/.cache/relbench_examples".
         result_dir (str): Directory for saving results. Defaults to "./results".
         tag (str): Tag for organizing results in subdirectories. Defaults to "".
         debug (bool): Enable debug mode (runs only one graph configuration).
@@ -149,6 +149,7 @@ def run_gnn_node_worker(
     if not debug and target_indices is None and (idx is None or workers is None):
         raise ValueError("idx and workers must be specified when not in debug mode and target_indices is not provided")
     
+    cache_dir = resolve_graph_cache_dir(cache_dir)
     dataset: Dataset = get_dataset(dataset_name, download=True)
     task: EntityTask = get_task(dataset_name, task_name, download=True)
     
