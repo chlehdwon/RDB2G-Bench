@@ -322,6 +322,19 @@ class GNNAccessor:
         return sorted(self.data['idx'].unique().tolist())
 
 
+def _stat_values(values: pd.Series) -> pd.Series:
+    # Filtering a finite, contiguous NumPy column would only copy it. Keep
+    # pandas' filtering path for extension types, unusual layouts and nonfinite
+    # inputs (including pandas' optional treatment of infinity as missing).
+    if isinstance(values, pd.Series) and isinstance(values.dtype, np.dtype):
+        kind = values.dtype.kind
+        if kind in "iuf":
+            data = values.to_numpy(copy=False)
+            if data.flags.c_contiguous and (kind != "f" or np.isfinite(data).all()):
+                return values
+    return values.dropna()
+
+
 class IndexAccessor:
     """
     Accessor for aggregated results of a specific graph configuration.
@@ -381,7 +394,7 @@ class IndexAccessor:
             
             for col in numeric_cols:
                 if col not in ['idx', 'seed']:
-                    values = self.data[col].dropna()
+                    values = _stat_values(self.data[col])
                     if len(values) > 0:
                         if col == 'params':
                             # Parameter count as integer mean
