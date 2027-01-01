@@ -143,7 +143,9 @@ def main(args):
             - tag (str): Experiment tag for organizing results
     
     Returns:
-        None: Results are saved to CSV files and printed to console.
+        dict: Aggregated statistics keyed by method display name, in printed
+            ranking order. Empty if no methods produced results. Results
+            are also saved to CSV files and printed to console.
         
         Generated output files:
             - Individual trajectory CSVs for each method
@@ -702,3 +704,5 @@ def main(args):
             print(f"Error saving trajectory data to CSV: {e}")
             import traceback
             traceback.print_exc()
+
+    return {stats["method"]: stats for stats in aggregated_results_list}

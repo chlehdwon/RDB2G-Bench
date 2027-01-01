@@ -68,8 +68,10 @@ Specific Methods Comparison
        seed=123
    )
    
-   # Extract key metrics
-   for method in ["ea", "greedy", "random"]:
+   # Results use display names, not input method aliases.
+   for method in ["Evolutionary Heuristic", "Forward Greedy Heuristic",
+                  "Backward Greedy Heuristic", "Local Greedy Heuristic",
+                  "Random Heuristic"]:
        if method in results:
            stats = results[method]
            print(f"\n{method.upper()} Results:")
@@ -93,12 +95,15 @@ You can specify a single method as a string or multiple methods as a list.
 Results Structure
 -----------------
 
-The returned results dictionary contains method-wise statistics:
+The returned dictionary is keyed by method display name in printed ranking
+order. It is empty if no methods produced results. Each entry contains
+method-wise statistics:
 
 .. code-block:: python
 
    {
        "Method Name": {
+           "method": str,                               # Method display name
            "avg_actual_y_perf_of_selected": float,      # Average performance
            "avg_rank_position_overall": float,          # Average ranking
            "avg_percentile_overall": float,             # Average percentile
