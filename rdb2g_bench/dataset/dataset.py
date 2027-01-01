@@ -2,10 +2,8 @@ import os
 import pandas as pd
 from pathlib import Path
 from typing import Optional, List, Dict, Union
-from datasets import load_dataset
 
 from .dataloader import RDB2GBench
-from ..common.cache import resolve_hf_cache_dir
 
 
 def load_rdb2g_bench(
@@ -133,6 +131,9 @@ def download_rdb2g_bench(
     result_dir = Path(result_dir)
     result_dir.mkdir(parents=True, exist_ok=True)
     
+    from datasets import load_dataset
+    from ..common.cache import resolve_hf_cache_dir
+
     dataset = load_dataset(
         "kaistdata/RDB2G-Bench",
         cache_dir=resolve_hf_cache_dir("datasets", cache_dir),
@@ -213,6 +214,9 @@ def get_dataset_stats(cache_dir: Optional[str] = None) -> pd.DataFrame:
         dataset    task         gnn         idx  seed  test_metric_mean  test_metric_std  ...
         rel-f1     driver-top3  GraphSAGE    50    10            0.8542           0.0123  ...
     """
+    from datasets import load_dataset
+    from ..common.cache import resolve_hf_cache_dir
+
     dataset = load_dataset(
         "kaistdata/RDB2G-Bench",
         cache_dir=resolve_hf_cache_dir("datasets", cache_dir),

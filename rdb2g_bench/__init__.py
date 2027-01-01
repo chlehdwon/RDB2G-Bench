@@ -2,6 +2,7 @@ __version__ = "0.1.0"
 __author__ = "Dongwon Choi"
 __email__ = "chlehdwon@kaist.ac.kr"
 
+from importlib import import_module as _import_module
 import os as _os
 import sys as _sys
 import warnings as _warnings
@@ -18,11 +19,6 @@ if _os.environ.get("RDB2G_CACHE_DIR"):
             "Hugging Face files may still go to its default cache. Import rdb2g_bench first."
         )
 
-# Import main modules for easy access
-from . import benchmark
-from . import common
-from . import dataset
-
 __all__ = [
     "__version__",
     "__author__", 
@@ -30,4 +26,17 @@ __all__ = [
     "benchmark",
     "common", 
     "dataset",
-] 
+]
+
+
+def __getattr__(name):
+    # Keep the public access paths without importing training stacks for local results.
+    if name in ("benchmark", "common", "dataset"):
+        value = _import_module(f".{name}", __name__)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(set(globals()) | set(__all__))
